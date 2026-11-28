@@ -1,0 +1,31 @@
+
+# SPDX-License-Identifier: MIT-0
+---
+# tasks file for test
+
+- name: Install apache httpd
+  ansible.builtin.dnf:
+    name: httpd
+    state: present
+    update_cache: yes
+
+- name: Copy file with owner and permissions
+  ansible.builtin.copy:
+    src: files/index.html
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start and enable apache httpd
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: true
+
+- name: Allow HTTP traffic through firewalld
+  ansible.posix.firewalld:
+    service: http
+    permanent: true
+    state: enabled
+    immediate: true
